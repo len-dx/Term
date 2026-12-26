@@ -41,12 +41,16 @@ class BuildWorkflowAudit(unittest.TestCase):
         self.assertIn("name: Build Terminus IPA fallback", workflow)
         self.assertIn("runs-on: macos-26-intel", workflow)
         self.assertIn('branches: [main]', workflow)
-        self.assertIn("Use verified iOS 27 VM statistics buffer size with Xcode 26", workflow)
         self.assertIn("name: Terminus-unsigned-IPA-fallback", workflow)
         self.assertIn("path: Terminus-unsigned.ipa", workflow)
         self.assertIn("python3 tests/audit_s10_carriers.py --resources resources", workflow)
         self.assertIn("python3 tests/audit_s10_carriers.py \\", workflow)
         self.assertIn('--ipa "$GITHUB_WORKSPACE/Terminus-unsigned.ipa"', workflow)
+        self.assertNotIn(
+            "Use verified iOS 27 VM statistics buffer size with Xcode 26",
+            workflow,
+        )
+        self.assertNotIn("source.write_text(s)", workflow)
 
     def test_iphone_air_24a446_profile_is_present_and_closed(self):
         source = (ROOT / "sources" / "krw" / "target_profile.m").read_text()

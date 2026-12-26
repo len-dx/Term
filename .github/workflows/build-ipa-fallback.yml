@@ -24,30 +24,6 @@ jobs:
         run: python3 tests/audit_static.py
       - name: Verify S10 carrier source files
         run: python3 tests/audit_s10_carriers.py --resources resources
-      - name: Use verified iOS 27 VM statistics buffer size with Xcode 26
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          source = Path("sources/krw/krw.m")
-          s = source.read_text()
-          anchor = 'static NSString *const KRWErrorDomain = @"com.0xjohnny.krw";'
-          assert s.count(anchor) == 1, "Unexpected upstream source"
-          shim = """#if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED < 270000
-          // Xcode 26 headers describe an older HOST_VM_INFO64 result.
-          // The actual iOS 27 kernel returns 104 uint32_t words; this
-          // code only consumes an opaque byte buffer, not named fields.
-          typedef struct { uint32_t words[0x68]; } TerminusVMStats27;
-          _Static_assert(sizeof(TerminusVMStats27) == 0x1a0,
-                         "Invalid iOS 27 VM statistics buffer");
-          #undef HOST_VM_INFO64_COUNT
-          #define HOST_VM_INFO64_COUNT 0x68
-          #define vm_statistics64_data_t TerminusVMStats27
-          #endif
-          """
-          s = s.replace(anchor, shim + "\n" + anchor, 1)
-          source.write_text(s)
-          PY
       - name: Build device app without signing
         shell: bash
         run: |

@@ -114,6 +114,17 @@ static const NSUInteger kMaxWriteValueLowOffsets[3] = {
     0x6aa8, 0x5cc8, 0x4ca0,
 };
 
+#if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED < 270000
+// Older SDK headers describe a smaller HOST_VM_INFO64 result than the iOS 27
+// kernel returns. This code consumes the result as an opaque byte buffer.
+typedef struct { uint32_t words[0x68]; } TerminusVMStats27;
+_Static_assert(sizeof(TerminusVMStats27) == 0x1a0,
+               "Invalid iOS 27 VM statistics buffer");
+#undef HOST_VM_INFO64_COUNT
+#define HOST_VM_INFO64_COUNT 0x68
+#define vm_statistics64_data_t TerminusVMStats27
+#endif
+
 _Static_assert(sizeof(vm_statistics64_data_t) == 0x1a0,
                "24B156 HOST_VM_INFO64 layout changed");
 _Static_assert(HOST_VM_INFO64_COUNT == 0x68,

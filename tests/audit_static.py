@@ -81,6 +81,17 @@ def main() -> None:
 
     engine = read(KRW / "krw.m")
     readme = read(ROOT / "readme.md")
+    assert (
+        "#if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && "
+        "__IPHONE_OS_VERSION_MAX_ALLOWED < 270000"
+    ) in engine
+    assert "typedef struct { uint32_t words[0x68]; } TerminusVMStats27;" in engine
+    assert "#undef HOST_VM_INFO64_COUNT" in engine
+    assert "#define HOST_VM_INFO64_COUNT 0x68" in engine
+    assert "#define vm_statistics64_data_t TerminusVMStats27" in engine
+    assert "_Static_assert(sizeof(vm_statistics64_data_t) == 0x1a0," in engine
+    assert "_Static_assert(HOST_VM_INFO64_COUNT == 0x68," in engine
+    assert "_Static_assert(HOST_EXTMOD_INFO64_COUNT == 0x0c," in engine
     assert "- (BOOL)prefersBulkProof" in engine
     assert "return UsesH12NativeReadCarrier(_profile);" in engine
     assert '#import "kaslr_slide.h"' in engine
