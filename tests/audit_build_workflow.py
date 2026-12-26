@@ -27,6 +27,11 @@ class BuildWorkflowAudit(unittest.TestCase):
         self.assertIn("Terminus.xcodeproj", script)
         self.assertIn('IPA_PATH="$BUILD_DIR/Terminus.ipa"', script)
         self.assertIn("Payload", script)
+        self.assertIn(
+            'python3 "$ROOT_DIR/tests/audit_s10_carriers.py" --resources "$ROOT_DIR/resources"',
+            script,
+        )
+        self.assertIn('--ipa "$IPA_PATH"', script)
 
     def test_fallback_workflow_has_intel_build_and_unsigned_artifact(self):
         workflow = (
@@ -39,6 +44,9 @@ class BuildWorkflowAudit(unittest.TestCase):
         self.assertIn("Use verified iOS 27 VM statistics buffer size with Xcode 26", workflow)
         self.assertIn("name: Terminus-unsigned-IPA-fallback", workflow)
         self.assertIn("path: Terminus-unsigned.ipa", workflow)
+        self.assertIn("python3 tests/audit_s10_carriers.py --resources resources", workflow)
+        self.assertIn("python3 tests/audit_s10_carriers.py \\", workflow)
+        self.assertIn('--ipa "$GITHUB_WORKSPACE/Terminus-unsigned.ipa"', workflow)
 
     def test_iphone_air_24a446_profile_is_present_and_closed(self):
         source = (ROOT / "sources" / "krw" / "target_profile.m").read_text()

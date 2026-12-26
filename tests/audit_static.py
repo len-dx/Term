@@ -16,6 +16,8 @@ TEMPLATES = {
     "zero_template.hwx": "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
     "zero_h12_template.hwx": "f2bd0dbb4838a10763c8ba381cbedc551528b7c7dc40f285e0e1fd6e2fad16dc",
     "zero_h18_template.hwx": "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
+    "read_s10_template.hwx": "de8938698eaa106637d8082fb6c2e120b5ebad855eec26caf56160d721c0eb7c",
+    "zero_s10_template.hwx": "28d98dcf58375515988aa6e2bc721af5a4713a29507e1abfa4ad4bdb532ad2fd",
 }
 
 
@@ -37,6 +39,7 @@ def main() -> None:
         ("iPhone19,2", "24A446"),
         ("iPhone19,4", "24A94425"),
         ("iPhone19,4", "24C65"),
+        ("iPhone18,4", "24A446"),
     ):
         assert f'"{machine}"' in profiles
         assert f'"{build}"' in profiles
@@ -60,6 +63,13 @@ def main() -> None:
     assert "endBulkReadSessionWithError" not in proof_api
 
     project = read(ROOT / "Terminus.xcodeproj" / "project.pbxproj")
+    assert "read_s10_template.hwx" in project
+    assert "zero_s10_template.hwx" in project
+    resource_phase = project.split(
+        "/* Begin PBXResourcesBuildPhase section */", 1
+    )[1].split("/* End PBXResourcesBuildPhase section */", 1)[0]
+    assert resource_phase.count("read_s10_template.hwx in Resources") == 1
+    assert resource_phase.count("zero_s10_template.hwx in Resources") == 1
     assert "PRODUCT_BUNDLE_IDENTIFIER = com.0xjohnny.Terminus;" in project
     assert "name = Terminus;" in project
     assert "/Users/" not in project

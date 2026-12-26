@@ -22,6 +22,8 @@ jobs:
           xcodebuild -showsdks
       - name: Static checks
         run: python3 tests/audit_static.py
+      - name: Verify S10 carrier source files
+        run: python3 tests/audit_s10_carriers.py --resources resources
       - name: Use verified iOS 27 VM statistics buffer size with Xcode 26
         shell: bash
         run: |
@@ -69,6 +71,9 @@ jobs:
           cp -R "$app" "$RUNNER_TEMP/package/Payload/Terminus.app"
           (cd "$RUNNER_TEMP/package" && zip -qry "$GITHUB_WORKSPACE/Terminus-unsigned.ipa" Payload)
           unzip -t "$GITHUB_WORKSPACE/Terminus-unsigned.ipa" >/dev/null
+          python3 tests/audit_s10_carriers.py \
+            --resources resources \
+            --ipa "$GITHUB_WORKSPACE/Terminus-unsigned.ipa"
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:

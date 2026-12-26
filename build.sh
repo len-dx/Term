@@ -17,6 +17,8 @@ command -v xcodebuild >/dev/null 2>&1 || {
     exit 1
 }
 
+python3 "$ROOT_DIR/tests/audit_s10_carriers.py" --resources "$ROOT_DIR/resources"
+
 rm -rf "$ARCHIVE_PATH"
 rm -f "$IPA_PATH"
 mkdir -p "$BUILD_DIR"
@@ -44,5 +46,8 @@ ditto "$APP_PATH" "$STAGING_DIR/Payload/Terminus.app"
     cd "$STAGING_DIR"
     /usr/bin/zip -qry "$IPA_PATH" Payload
 )
+python3 "$ROOT_DIR/tests/audit_s10_carriers.py" \
+    --resources "$ROOT_DIR/resources" \
+    --ipa "$IPA_PATH"
 
 echo "Created unsigned IPA: $IPA_PATH"
