@@ -253,6 +253,11 @@ static BOOL UsesComposedExactWrite(const KRWTargetProfile *profile) {
         (profile->capabilities & KRWCapabilityTransientZeroWrite) != 0;
 }
 
+static BOOL ShouldResetTraceCounter(const KRWTargetProfile *profile) {
+    return profile &&
+        (profile->capabilities & KRWCapabilityNoTargetZero) == 0;
+}
+
 static NSString *ComposedExactWriteRoute(const KRWTargetProfile *profile) {
     return profile && profile->zeroMapCount == 2 ?
         @"h18_zero_max" : @"h12_zero_max";
@@ -2867,11 +2872,13 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     // Keep trace traffic bounded even when scratch is now outside the ring.
     // H12's linker-padding scratch does not overlap that trace and its native
     // zero graph is transient, so do not touch the unrelated counter here.
-    if (!h12NaturalZero &&
+    const BOOL resetTraceCounter =
+        ShouldResetTraceCounter(_profile) && !h12NaturalZero;
+    if (resetTraceCounter &&
         ![self zero64AtAddress:traceCounter error:error]) return NO;
     [self emit:[NSString stringWithFormat:
         @"EXACT_SCRATCH TRACE_RESET counter=%@ start=%lu skipped=%d",
-        Hex64(traceCounter), (unsigned long)startIndex, h12NaturalZero]];
+        Hex64(traceCounter), (unsigned long)startIndex, !resetTraceCounter]];
     NSUInteger endIndex = count;
     if (_exactScratchFieldLimit != 0 &&
         _exactScratchFieldLimit < count - startIndex) {
@@ -3010,18 +3017,20 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     const BOOL accumulatorOneProbe =
         [NSProcessInfo.processInfo.arguments
             containsObject:@"--exact-accumulator-one-probe"];
+    const BOOL resetTraceCounter =
+        ShouldResetTraceCounter(_profile) && !h12DirectZero;
     uint64_t traceCounter = 0;
     if (__builtin_add_overflow(_profile->traceRingCounter, self.slide,
                                &traceCounter) ||
         !IsCanonicalKernelAddress(traceCounter) ||
-        (!h12DirectZero &&
+        (resetTraceCounter &&
          ![self zero64AtAddress:traceCounter error:error])) {
         _exactScratchReady = NO;
         return NO;
     }
     [self emit:[NSString stringWithFormat:
         @"EXACT_WRITE TRACE_RESET counter=%@ skipped=%d",
-        Hex64(traceCounter), h12DirectZero]];
+        Hex64(traceCounter), !resetTraceCounter]];
 
     if (_exactDescriptorVectorNeedsRepair) {
         const uint64_t repairOffsets[] = {

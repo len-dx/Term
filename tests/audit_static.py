@@ -94,6 +94,12 @@ def main() -> None:
     assert "_Static_assert(HOST_EXTMOD_INFO64_COUNT == 0x0c," in engine
     assert "- (BOOL)prefersBulkProof" in engine
     assert "return UsesH12NativeReadCarrier(_profile);" in engine
+    no_target_zero = engine[
+        engine.index("static BOOL ShouldResetTraceCounter(") :
+        engine.index("static NSString *ComposedExactWriteRoute(")
+    ]
+    assert "KRWCapabilityNoTargetZero" in no_target_zero
+    assert engine.count("ShouldResetTraceCounter(_profile)") == 2
     assert '#import "kaslr_slide.h"' in engine
     assert "kslide_resolve(" in engine
     assert "https://x.com/ecc521" in readme
