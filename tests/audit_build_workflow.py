@@ -28,6 +28,18 @@ class BuildWorkflowAudit(unittest.TestCase):
         self.assertIn('IPA_PATH="$BUILD_DIR/Terminus.ipa"', script)
         self.assertIn("Payload", script)
 
+    def test_fallback_workflow_has_intel_build_and_unsigned_artifact(self):
+        workflow = (
+            ROOT / ".github" / "workflows" / "build-ipa-fallback.yml"
+        ).read_text()
+
+        self.assertIn("name: Build Terminus IPA fallback", workflow)
+        self.assertIn("runs-on: macos-26-intel", workflow)
+        self.assertIn('branches: [main]', workflow)
+        self.assertIn("Use verified iOS 27 VM statistics buffer size with Xcode 26", workflow)
+        self.assertIn("name: Terminus-unsigned-IPA-fallback", workflow)
+        self.assertIn("path: Terminus-unsigned.ipa", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()

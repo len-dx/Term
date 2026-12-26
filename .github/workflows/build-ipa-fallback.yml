@@ -1,0 +1,86 @@
+name: Build Terminus IPA fallback
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-ipa-fallback.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode and SDK
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+      - name: Static checks
+        run: python3 tests/audit_static.py
+      - name: Use verified iOS 27 VM statistics buffer size with Xcode 26
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("sources/krw/krw.m")
+          s = source.read_text()
+          anchor = 'static NSString *const KRWErrorDomain = @"com.0xjohnny.krw";'
+          assert s.count(anchor) == 1, "Unexpected upstream source"
+          shim = """#if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED < 270000
+          // Xcode 26 headers describe an older HOST_VM_INFO64 result.
+          // The actual iOS 27 kernel returns 104 uint32_t words; this
+          // code only consumes an opaque byte buffer, not named fields.
+          typedef struct { uint32_t words[0x68]; } TerminusVMStats27;
+          _Static_assert(sizeof(TerminusVMStats27) == 0x1a0,
+                         "Invalid iOS 27 VM statistics buffer");
+          #undef HOST_VM_INFO64_COUNT
+          #define HOST_VM_INFO64_COUNT 0x68
+          #define vm_statistics64_data_t TerminusVMStats27
+          #endif
+          """
+          s = s.replace(anchor, shim + "\n" + anchor, 1)
+          source.write_text(s)
+          PY
+      - name: Build device app without signing
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild -project Terminus.xcodeproj -target Terminus \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -arch arm64 \
+            IPHONEOS_DEPLOYMENT_TARGET=26.0 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/TerminusProducts" \
+            build 2>&1 | tee "$RUNNER_TEMP/Terminus-build.log"
+      - name: Package IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/TerminusProducts/Terminus.app"
+          test -f "$app/Terminus"
+          mkdir -p "$RUNNER_TEMP/package/Payload"
+          cp -R "$app" "$RUNNER_TEMP/package/Payload/Terminus.app"
+          (cd "$RUNNER_TEMP/package" && zip -qry "$GITHUB_WORKSPACE/Terminus-unsigned.ipa" Payload)
+          unzip -t "$GITHUB_WORKSPACE/Terminus-unsigned.ipa" >/dev/null
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Terminus-unsigned-IPA-fallback
+          path: Terminus-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload failure log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Terminus-fallback-build-log
+          path: ${{ runner.temp }}/Terminus-build.log
+          if-no-files-found: ignore
+          retention-days: 7
