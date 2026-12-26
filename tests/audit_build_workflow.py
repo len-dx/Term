@@ -40,6 +40,13 @@ class BuildWorkflowAudit(unittest.TestCase):
         self.assertIn("name: Terminus-unsigned-IPA-fallback", workflow)
         self.assertIn("path: Terminus-unsigned.ipa", workflow)
 
+    def test_target_profile_registry_has_closed_entries_and_lookup_definitions(self):
+        source = (ROOT / "sources" / "krw" / "target_profile.m").read_text()
+
+        self.assertNotIn('"iphone18,4-24A446"', source)
+        self.assertIn("const KRWTargetProfile *KRWTargetProfileFind(", source)
+        self.assertIn("NSString *KRWTargetProfileName(", source)
+
 
 if __name__ == "__main__":
     unittest.main()
