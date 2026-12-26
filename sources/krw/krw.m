@@ -248,6 +248,11 @@ static NSString *Hex64(uint64_t value) {
     return [NSString stringWithFormat:@"0x%016llx", value];
 }
 
+static BOOL HasUnvalidatedZeroCarrier(const KRWTargetProfile *profile) {
+    return profile &&
+        strcmp(profile->identifier, "iphone18,4-24A446") == 0;
+}
+
 static BOOL UsesComposedExactWrite(const KRWTargetProfile *profile) {
     return profile &&
         (profile->capabilities & KRWCapabilityTransientZeroWrite) != 0;
@@ -1349,6 +1354,11 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     }
     [self emit:[NSString stringWithFormat:@"TARGET %@",
         KRWTargetProfileName(_profile)]];
+    if (HasUnvalidatedZeroCarrier(_profile)) {
+        return [self fail:
+            @"S10 zero carrier is not runtime validated for this exact target; KRW initialization is disabled"
+                         code:11 error:error];
+    }
     if (![self loadTemplates:error]) return NO;
 
     NSDictionary<NSString *, id> *binding = CurrentBootBinding();
