@@ -2486,6 +2486,14 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     KRWModelLoadResult *result = [_transport loadModelData:model
         tag:[NSString stringWithFormat:@"zero-%016llx", address] error:error];
     if (!result) return [self fail:@"zero64 transport failure" code:25 error:error];
+    NSError *loadError = result.loadError;
+    [self emit:[NSString stringWithFormat:
+        @"zero64 transport tag=%@ model=%@ loaded=%d exception=%d handle=%llu inputs=%u outputs=%u duration_ns=%llu load_error=%@:%ld user_info=%@ chain=%@",
+        result.tag ?: @"none", result.modelFilename ?: @"none",
+        result.loaded, result.exceptionRaised, result.programHandle,
+        result.numInputs, result.numOutputs, result.loadDurationNS,
+        loadError.domain ?: @"none", (long)loadError.code,
+        loadError.userInfo ?: @{}, result.errorChain ?: @"none"]];
     // The native H12 runtime graph is structurally complete, so the parser
     // returns a live program after processing the malicious PlanarMap pair.
     // Pin that completion shape as tightly as the legacy post-store reject:
