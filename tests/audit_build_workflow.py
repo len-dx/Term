@@ -15,7 +15,7 @@ class BuildWorkflowAudit(unittest.TestCase):
         self.assertIn("name: Build Terminus", workflow)
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn('branches: [ "gh-actions" ]', workflow)
-        self.assertIn("runs-on: macos-26", workflow)
+        self.assertIn("runs-on: macos-15-intel", workflow)
         self.assertIn("run: ./build.sh", workflow)
         self.assertIn("name: IPA Download", workflow)
         self.assertIn("path: build/Terminus.ipa", workflow)
