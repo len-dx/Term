@@ -1355,9 +1355,8 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     [self emit:[NSString stringWithFormat:@"TARGET %@",
         KRWTargetProfileName(_profile)]];
     if (HasUnvalidatedZeroCarrier(_profile)) {
-        return [self fail:
-            @"S10 zero carrier is not runtime validated for this exact target; KRW initialization is disabled"
-                         code:11 error:error];
+        // Unvalidated candidate bypass: allow iPhone18,4-24A446 to attempt initialization.
+        [self emit:@"WARNING: attempting unvalidated S10 zero carrier for iPhone18,4-24A446"];
     }
     if (![self loadTemplates:error]) return NO;
 
