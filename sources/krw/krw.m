@@ -248,11 +248,6 @@ static NSString *Hex64(uint64_t value) {
     return [NSString stringWithFormat:@"0x%016llx", value];
 }
 
-static BOOL HasUnvalidatedZeroCarrier(const KRWTargetProfile *profile) {
-    return profile &&
-        strcmp(profile->identifier, "iphone18,4-24A446") == 0;
-}
-
 static BOOL UsesComposedExactWrite(const KRWTargetProfile *profile) {
     return profile &&
         (profile->capabilities & KRWCapabilityTransientZeroWrite) != 0;
@@ -1354,10 +1349,6 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     }
     [self emit:[NSString stringWithFormat:@"TARGET %@",
         KRWTargetProfileName(_profile)]];
-    if (HasUnvalidatedZeroCarrier(_profile)) {
-        // Unvalidated candidate bypass: allow iPhone18,4-24A446 to attempt initialization.
-        [self emit:@"WARNING: attempting unvalidated S10 zero carrier for iPhone18,4-24A446"];
-    }
     if (![self loadTemplates:error]) return NO;
 
     NSDictionary<NSString *, id> *binding = CurrentBootBinding();

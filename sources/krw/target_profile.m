@@ -527,6 +527,13 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroMapCount = 1,
     },
     {
+        // iPhone Air (iPhone18,4) / iOS 27.0.1 (24A446 / d23). Addresses come
+        // from the decoded kernelcache.release.d23 fileset (sha256
+        // 45a04444d76557d9c6ec7beb862d16d3cc72b98ddf48f856d58eaca05715232f).
+        // H18 subtype 10 uses the subtype-7 read_template and zero_template
+        // carriers retargeted by templateNamed:, matching the runtime-validated
+        // iPhone Air carrier plan; the subtype-10 zero_s10 compile is rejected
+        // by the pinned post-store zero check on this ANE.
         .identifier = "iphone18,4-24A446",
         .machine = "iPhone18,4",
         .build = "24A446",
@@ -559,10 +566,10 @@ static const KRWTargetProfile kProfiles[] = {
         .readSinkLowPlane = 237,
         .readSinkHighPlane = 238,
         .hwxCPUSubtype = 10,
-        .readTemplate = "read_s10_template",
+        .readTemplate = "read_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "de8938698eaa106637d8082fb6c2e120b5ebad855eec26caf56160d721c0eb7c",
+            "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =
@@ -574,10 +581,10 @@ static const KRWTargetProfile kProfiles[] = {
         .exactWriteTemplateSize = 81920,
         .exactWriteTemplateSHA256 =
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
-        .zeroTemplate = "zero_s10_template",
+        .zeroTemplate = "zero_template",
         .zeroTemplateSize = 65536,
         .zeroTemplateSHA256 =
-            "28d98dcf58375515988aa6e2bc721af5a4713a29507e1abfa4ad4bdb532ad2fd",
+            "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
         .zeroMapCount = 1,
     },
 };

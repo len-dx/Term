@@ -59,14 +59,14 @@ class BuildWorkflowAudit(unittest.TestCase):
         self.assertIn('.machine = "iPhone18,4"', source)
         self.assertIn('.build = "24A446"', source)
         self.assertIn(".hwxCPUSubtype = 10", source)
-        self.assertIn('.readTemplate = "read_s10_template"', source)
-        self.assertIn('.zeroTemplate = "zero_s10_template"', source)
+        self.assertIn('.readTemplate = "read_template"', source)
+        self.assertIn('.zeroTemplate = "zero_template"', source)
         self.assertIn(
-            '"de8938698eaa106637d8082fb6c2e120b5ebad855eec26caf56160d721c0eb7c"',
+            '"40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24"',
             source,
         )
         self.assertIn(
-            '"28d98dcf58375515988aa6e2bc721af5a4713a29507e1abfa4ad4bdb532ad2fd"',
+            '"2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63"',
             source,
         )
         self.assertIn("const KRWTargetProfile *KRWTargetProfileFind(", source)
