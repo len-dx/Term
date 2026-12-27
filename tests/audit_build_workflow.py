@@ -60,13 +60,13 @@ class BuildWorkflowAudit(unittest.TestCase):
         self.assertIn('.build = "24A446"', source)
         self.assertIn(".hwxCPUSubtype = 10", source)
         self.assertIn('.readTemplate = "read_template"', source)
-        self.assertIn('.zeroTemplate = "zero_template"', source)
+        self.assertIn('.zeroTemplate = "zero_h18_template"', source)
         self.assertIn(
             '"40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24"',
             source,
         )
         self.assertIn(
-            '"2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63"',
+            '"c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d"',
             source,
         )
         self.assertIn("const KRWTargetProfile *KRWTargetProfileFind(", source)

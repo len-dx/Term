@@ -104,9 +104,13 @@ def main() -> None:
     air_end = profiles.index("\n    },", air_start)
     iphone_air = profiles[air_start:air_end]
     assert '.readTemplate = "read_template"' in iphone_air
-    assert '.zeroTemplate = "zero_template"' in iphone_air
+    assert '.zeroTemplate = "zero_h18_template"' in iphone_air
+    assert '.zeroMapCount = 2' in iphone_air
+    assert "KRWCapabilityTransientZeroWrite" in iphone_air
+    assert "KRWCapabilityNoTargetZero" not in iphone_air
     assert '.readSinkLowPlane = 237' in iphone_air
     assert '.writeLowPlane = 93' in iphone_air
+    assert "retargetableH18Seed" in engine
     assert "HasUnvalidatedZeroCarrier" not in engine
     assert '#import "kaslr_slide.h"' in engine
     assert "kslide_resolve(" in engine

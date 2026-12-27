@@ -24,7 +24,7 @@
     "ane_planar_immediate_caller": "0xfffffe0008c5ddfc",
     "bulk_flavor_3_table_index": 7,
     "bulk_flavor_5_table_index": 2,
-    "capabilities": "0xfef",
+    "capabilities": "0xbff",
     "compiler_arch": "h18",
     "exact_bind_vector_offset": "0x160",
     "graphics_data_base": "0xfffffe000b9d8cc8",
@@ -47,8 +47,16 @@
       94
     ],
     "write_template": "write_max_template.hwx (subtype 7, retargeted to H18 subtype 10) sha256 e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280",
-    "zero_map_count": 1,
-    "zero_template": "zero_template.hwx (subtype 7, retargeted to H18 subtype 10) sha256 2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63"
+    "zero_map_count": 2,
+    "zero_redirect_planes": [
+      103,
+      104
+    ],
+    "zero_sink_planes": [
+      105,
+      106
+    ],
+    "zero_template": "zero_h18_template.hwx (subtype 11, retargeted to H18 subtype 10; two-pair H18 carrier) sha256 c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d"
   },
   "firmware": {
     "ipsw_sha256": "31bb0febff538c8f5c7695216bc2e4f3f55c66c489b8835d035428000fe55693",
@@ -58,8 +66,8 @@
   "machine": "iPhone18,4",
   "notes": [
     "Exact machine/build pair only: iPhone18,4 (iPhone Air, d23) on iOS 27.0.1 (24A446). Kernel addresses were derived with OffsetFinder2 from the decoded kernelcache.release.d23 fileset (decoded sha256 45a04444d76557d9c6ec7beb862d16d3cc72b98ddf48f856d58eaca05715232f).",
-    "HWX CPU subtype 10 has no separate validated carrier in this profile. The subtype-7 read_template and zero_template carriers are retargeted to subtype 10 by templateNamed:, and write_max_template / write_exact6_template are retargeted the same way; the subtype-10 zero_s10 compile was rejected by the pinned post-store zero check on this ANE.",
-    "The subtype-7 retargeted carrier plan was runtime-validated on a physical iPhone Air on iOS 27.2.1 (24B156) in the iPhone Air target-profile work; runtime validation of this exact 27.0.1 (24A446) build remains pending.",
+    "HWX CPU subtype 10 uses the same carrier plan as the hardware-validated iPhone18,2/24A446 profile (upstream PR #19): subtype-7 read_template and write templates are retargeted to subtype 10, and the two-pair H18 zero_h18_template (source subtype 11) is retargeted to subtype 10 with zeroMapCount 2. The decoded AppleH16ANEInterface __TEXT_EXEC is instruction-identical between iPhone18,4/24A446 and iPhone18,2/24A446, which shares the H18 ANE geometry (read planes 237/238, write planes 93/94, zero sink 105/106, redirect 103/104).",
+    "The retargeted one-pair subtype-7 zero_template accepted the load on this 24A446 ANE instead of reaching the pinned post-store failure, so it is not used here. The H18 two-pair carrier is the hardware-validated 24A446 route with post-store rejection semantics and the transient-zero composed exact-write route; runtime validation of this exact iPhone18,4/24A446 build remains pending.",
     "This change adds the KRW target profile and evidence record only; the Terminus demo RemoteCall target table is unchanged."
   ],
   "runtime_validated": false,
